@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ tutor.get_full_name }} | Tutor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+
+    <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        {% if tutor.image %}
+          <img src="{{ tutor.image.url }}" class="rounded-circle" style="width:72px;height:72px;object-fit:cover;">
+        {% else %}
+          <div class="rounded-circle d-flex align-items-center justify-content-center"
+               style="width:72px;height:72px;background:#e8f0ff;">
+            <span style="font-size:28px;">👤</span>
+          </div>
+        {% endif %}
+
+        <div>
+          <div class="fw-bold fs-5">{{ tutor.first_name }} {{ tutor.last_name }}</div>
+          <div class="text-muted">Tutor</div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <div class="text-muted small">Username</div>
+          <div class="fw-semibold">{{ tutor.username }}</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="text-muted small">Telefon</div>
+          <div class="fw-semibold">{{ tutor.phone }}</div>
+        </div>
+
+
+        <div class="col-12 col-md-6">
+          <div class="text-muted small">To‘liq ism</div>
+          <div class="fw-semibold">
+            {{ tutor.first_name }} {{ tutor.middle_name }} {{ tutor.last_name }}
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="text-muted small">Yaratilgan</div>
+          <div class="fw-semibold">{{ tutor.date_joined|date:"d.m.Y H:i" }}</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="text-muted small">Oxirgi kirish</div>
+          <div class="fw-semibold">
+            {% if tutor.last_login %}{{ tutor.last_login|date:"d.m.Y H:i" }}{% else %}—{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <div class="d-flex justify-content-end gap-2 flex-wrap">
+        <a href="{% url 'tutor_update' tutor.pk %}" class="btn btn-primary px-4">Tahrirlash</a>
+
+        <button type="button" class="btn btn-danger px-4" data-bs-toggle="modal" data-bs-target="#deleteModal">
+          O‘chirish
+        </button>
+
+        <a href="{% url 'tutors' %}" class="btn btn-outline-secondary px-4">Orqaga</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-2">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">O‘chirishni tasdiqlash</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-0">
+          <strong>Rostdan ham o‘chirmoqchimisiz?</strong><br>
+          <span class="text-muted">Bu tutor akkaunti o‘chiriladi.</span>
+        </p>
+      </div>
+
+      <div class="modal-footer border-0 d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary flex-grow-1" data-bs-dismiss="modal">
+          Yo‘q
+        </button>
+
+        <form method="post" action="{% url 'tutor_delete' tutor.pk %}" class="flex-grow-1">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger w-100">
+            Ha, o‘chir
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

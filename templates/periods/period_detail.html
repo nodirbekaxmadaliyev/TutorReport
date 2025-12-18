@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ period.title }} | Chorak{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">{{ period.title }}</h4>
+      {% if period.is_active %}
+        <span class="badge text-bg-success px-3 py-2">Active</span>
+      {% else %}
+        <span class="badge text-bg-secondary px-3 py-2">Active emas</span>
+      {% endif %}
+    </div>
+
+    <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm">
+
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <div class="text-muted small">Boshlanish sanasi</div>
+          <div class="fw-semibold">{{ period.start_date|date:"d.m.Y" }}</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="text-muted small">Tugash sanasi</div>
+          <div class="fw-semibold">{{ period.end_date|date:"d.m.Y" }}</div>
+        </div>
+
+        <div class="col-12">
+          <div class="text-muted small">Deadline</div>
+          <div class="fw-semibold">{{ period.deadline|date:"d.m.Y H:i" }}</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="text-muted small">Yaratgan</div>
+          <div class="fw-semibold">
+            {% if period.creator %}
+              {{ period.creator.get_full_name|default:period.creator.username }}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="text-muted small">Yaratilgan vaqt</div>
+          <div class="fw-semibold">{{ period.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <div class="d-flex justify-content-end gap-2 flex-wrap mt-3">
+        <a href="{% url 'period_update' period.pk %}" class="btn btn-primary px-4">
+          Tahrirlash
+        </a>
+
+        <button type="button"
+                class="btn btn-danger px-4"
+                data-bs-toggle="modal"
+                data-bs-target="#deleteModal">
+          O‘chirish
+        </button>
+
+        <a href="{% url 'periods' %}" class="btn btn-outline-secondary px-4">
+          Orqaga
+        </a>
+      </div>
+
+
+
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-2">
+
+      <div class="modal-header border-0">
+        <h5 class="modal-title">O‘chirishni tasdiqlash</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-0">
+          <strong>Rostdan ham o‘chirmoqchimisiz?</strong><br>
+          <span class="text-muted">Bu amalni qaytarib bo‘lmaydi.</span>
+        </p>
+      </div>
+
+      <div class="modal-footer border-0 d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary flex-grow-1" data-bs-dismiss="modal">
+          Yo‘q
+        </button>
+
+        <form method="post" action="{% url 'period_delete' period.pk %}" class="flex-grow-1">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger w-100">
+            Ha, o‘chir
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

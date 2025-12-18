@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.env
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+*.log
+
+# Migrations (faqat __init__.py qolsin)
+**/migrations/*.py
+!**/migrations/__init__.py
+
+# IDE
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Choraklar | TutorReport{% endblock %}
+
+{% block content %}
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-md-6">
+    <div class="p-3 rounded-4 bg-white shadow-sm">
+      <div class="text-muted">Jami choraklar</div>
+      <div class="fs-3 fw-bold">{{ stats_total }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="p-3 rounded-4 bg-white shadow-sm">
+      <div class="text-muted">Active choraklar</div>
+      <div class="fs-3 fw-bold">{{ stats_active }}</div>
+    </div>
+  </div>
+  {% if user.is_superuser or user.role == 'admin' %}
+  <a href="{% url 'period_create' %}" class="btn btn-primary">+ Yangi chorak</a>
+  {% endif %}
+
+</div>
+
+<div class="p-3 p-md-4 rounded-4 bg-white shadow-sm mb-3">
+  <form method="get" class="row g-3 align-items-end">
+
+    <div class="col-12 col-lg-5">
+      <label class="form-label fw-semibold">Nomi bo‘yicha qidirish</label>
+      <input type="text" name="q" value="{{ q_val }}" class="form-control" placeholder="Masalan: II chorak">
+    </div>
+
+    <div class="col-12 col-lg-4">
+      <label class="form-label fw-semibold">Sana bo‘yicha</label>
+      <input type="date" name="date" value="{{ date_val }}" class="form-control">
+    </div>
+
+    <div class="col-12 col-lg-3">
+      <label class="form-label fw-semibold">Holati</label>
+      <select name="status" class="form-select">
+        <option value="all" {% if status_val == "all" %}selected{% endif %}>Hammasi</option>
+        <option value="active" {% if status_val == "active" %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status_val == "inactive" %}selected{% endif %}>Active emas</option>
+      </select>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+      <button type="submit" class="btn btn-primary px-4">Qidirish</button>
+      <a href="{% url 'periods' %}" class="btn btn-outline-secondary px-4">Tozalash</a>
+    </div>
+
+  </form>
+</div>
+
+<div class="p-3 p-md-4 rounded-4 bg-white shadow-sm">
+  <h5 class="mb-3 fw-bold">Choraklar ro‘yxati</h5>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Nomi</th>
+          <th>Oraliq</th>
+          <th>Deadline</th>
+          <th>Holati</th>
+          <th>Batafsil</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for p in periods %}
+          <tr>
+            <td class="fw-semibold">{{ p.title }}</td>
+
+            <!-- kun.oy.yil -->
+            <td>{{ p.start_date|date:"d.m.Y" }} — {{ p.end_date|date:"d.m.Y" }}</td>
+
+            <!-- deadline: kun.oy.yil soat:daq -->
+            <td>{{ p.deadline|date:"d.m.Y H:i" }}</td>
+
+            <td>
+              {% if p.is_active %}
+                <span class="badge text-bg-success">Active</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Active emas</span>
+              {% endif %}
+            </td>
+
+            <!-- created_at: kun.oy.yil soat:daq -->
+            <td class="fw-semibold">
+              <a class="btn btn-sm btn-outline-primary rounded-pill px-3" href="{% url 'period_detail' p.pk %}">
+                Batafsil
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">Hozircha chorak yo‘q</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+    <nav class="mt-3">
+      <ul class="pagination mb-0 flex-wrap">
+
+        {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link"
+               href="?page={{ page_obj.previous_page_number }}&q={{ q_val }}&date={{ date_val }}&status={{ status_val }}">
+              Oldingi
+            </a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">Oldingi</span></li>
+        {% endif %}
+
+        <li class="page-item disabled">
+          <span class="page-link">Sahifa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        </li>
+
+        {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link"
+               href="?page={{ page_obj.next_page_number }}&q={{ q_val }}&date={{ date_val }}&status={{ status_val }}">
+              Keyingi
+            </a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">Keyingi</span></li>
+        {% endif %}
+
+      </ul>
+    </nav>
+  {% endif %}
+</div>
+
+{% endblock %}

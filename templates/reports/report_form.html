@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'update' %}Hisobotni tahrirlash{% else %}Hisobot yaratish{% endif %} | TutorReport{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9">
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h4 class="fw-bold mb-0">
+        {% if mode == 'update' %}Hisobotni tahrirlash{% else %}Yangi hisobot{% endif %}
+      </h4>
+      <a href="{% url 'reports' %}" class="btn btn-outline-secondary">⬅ Ro‘yxat</a>
+    </div>
+
+    <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Chorak</label>
+            {{ form.period }}
+            {% if form.period.errors %}<div class="text-danger small mt-1">{{ form.period.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Yo‘nalish</label>
+            {{ form.direction }}
+            {% if form.direction.errors %}<div class="text-danger small mt-1">{{ form.direction.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Sharh (Hisobot)</label>
+            {{ form.comment }}
+            {% if form.comment.errors %}<div class="text-danger small mt-1">{{ form.comment.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Fayl (PDF/Word/Arxiv)</label>
+            {{ form.file }}
+            {% if form.file.errors %}<div class="text-danger small mt-1">{{ form.file.errors|striptags }}</div>{% endif %}
+            {% if mode == 'update' and object.file %}
+              <div class="small text-muted mt-2">Hozirgi fayl: <a href="{{ object.file.url }}" target="_blank">ochish</a></div>
+            {% endif %}
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="fw-bold mb-3">Rasmlar</h5>
+        {{ formset.management_form }}
+
+        <div class="row g-3">
+          {% for f in formset.forms %}
+            <div class="col-12 col-md-6">
+              <div class="p-3 rounded-4 border bg-light">
+                <label class="form-label fw-semibold">Rasm</label>
+                {% for hidden in f.hidden_fields %}
+                  {{ hidden }}
+                {% endfor %}
+
+                {{ f.image }}
+                {% if f.image.errors %}<div class="text-danger small mt-1">{{ f.image.errors|striptags }}</div>{% endif %}
+
+                {% if f.instance.pk and f.instance.image %}
+                  <div class="mt-2">
+                    <img src="{{ f.instance.image.url }}" style="max-width:100%; border-radius:12px;">
+                  </div>
+                  <div class="form-check mt-2">
+                    {{ f.DELETE }} <label class="form-check-label">Rasmni o‘chirish</label>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-end gap-2 flex-wrap">
+          <button class="btn btn-primary px-4" type="submit">
+            {% if mode == 'update' %}Saqlash{% else %}Yaratish{% endif %}
+          </button>
+          <a class="btn btn-outline-secondary px-4" href="{% url 'reports' %}">Bekor qilish</a>
+        </div>
+
+        <div class="small text-muted mt-3">
+          Eslatma: Fayl yuklasangiz, sharh va rasm ixtiyoriy. Fayl yuklanmasa — kamida 1 ta rasm va sharh majburiy.
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

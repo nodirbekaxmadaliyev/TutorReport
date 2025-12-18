@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Baholash | TutorReport{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9">
+
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h4 class="fw-bold mb-0">Hisobotni baholash</h4>
+      <a href="{% url 'reports' %}" class="btn btn-outline-secondary">⬅ Hisobotlar</a>
+    </div>
+
+    <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm mb-3">
+      <div class="text-muted small">Tutor</div>
+      <div class="fw-semibold">{{ report.creator.first_name }} {{ report.creator.last_name }}</div>
+
+      <div class="row mt-3 g-3">
+        <div class="col-12 col-md-6">
+          <div class="text-muted small">Chorak</div>
+          <div class="fw-semibold">{{ report.period }}</div>
+        </div>
+        <div class="col-12 col-md-6">
+          <div class="text-muted small">Yo‘nalish</div>
+          <div class="fw-semibold">{{ report.direction.short_name }}</div>
+        </div>
+      </div>
+
+      <hr class="my-3">
+
+      <div class="text-muted small">Sharh (hisobot)</div>
+      <div>{% if report.comment %}{{ report.comment|linebreaksbr }}{% else %}<span class="text-muted">—</span>{% endif %}</div>
+
+      {% if report.file %}
+        <div class="mt-3">
+          <a class="btn btn-outline-primary rounded-pill px-4" target="_blank" href="{{ report.file.url }}">📎 Faylni ochish</a>
+        </div>
+      {% endif %}
+
+      {% if report.images.all %}
+        <div class="row g-3 mt-3">
+          {% for img in report.images.all %}
+            <div class="col-12 col-md-6">
+              <img src="{{ img.image.url }}" style="width:100%; border-radius:16px;">
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm">
+      {% if not can_edit %}
+        <div class="alert alert-warning mb-3">
+          Bu chorak aktiv emas. Baholash va tahrirlash mumkin emas.
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold">Baho (0-100)</label>
+            {{ form.score }}
+            {% if form.score.errors %}<div class="text-danger small mt-1">{{ form.score.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="col-12 col-md-8">
+            <label class="form-label fw-semibold">Sharh</label>
+            {{ form.comment }}
+            {% if form.comment.errors %}<div class="text-danger small mt-1">{{ form.comment.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 flex-wrap">
+          <a href="{% url 'reports' %}" class="btn btn-outline-secondary px-4">Orqaga</a>
+          <button class="btn btn-accent px-4" {% if not can_edit %}disabled{% endif %}>
+            {% if existing_review %}Tahrirlash{% else %}Saqlash{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

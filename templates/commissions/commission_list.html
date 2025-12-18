@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Komissiya a’zolari | TutorReport{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-12 col-md-6">
+    <div class="p-3 rounded-4 bg-white shadow-sm">
+      <div class="text-muted">Jami komissiya a’zolari</div>
+      <div class="fs-3 fw-bold">{{ stats_total }}</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 d-flex align-items-stretch">
+    <div class="p-3 rounded-4 bg-white shadow-sm w-100 d-flex justify-content-between align-items-center">
+      <div>
+        <div class="text-muted">Yangi a’zo</div>
+        <div class="small text-muted">Admin / Superuser</div>
+      </div>
+      <a href="{% url 'commission_create' %}" class="btn btn-primary rounded-pill px-4">
+        + Qo‘shish
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="p-3 p-md-4 rounded-4 bg-white shadow-sm mb-3">
+  <form method="get" class="row g-3 align-items-end">
+    <div class="col-12 col-lg-9">
+      <label class="form-label fw-semibold">Qidirish (ism, familiya, telefon, username)</label>
+      <input type="text" name="q" value="{{ q_val }}" class="form-control" placeholder="Masalan: Ali yoki +99890...">
+    </div>
+    <div class="col-12 col-lg-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary px-4 w-100">Qidirish</button>
+      <a href="{% url 'commissions' %}" class="btn btn-outline-secondary px-4 w-100">Tozalash</a>
+    </div>
+  </form>
+</div>
+
+<div class="p-3 p-md-4 rounded-4 bg-white shadow-sm">
+  <h5 class="mb-3 fw-bold">Ro‘yxat</h5>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Ism familiya</th>
+          <th>Telefon</th>
+          <th class="text-end">Batafsil</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for m in members %}
+          <tr>
+            <td class="fw-semibold">{{ m.first_name }} {{ m.last_name }}</td>
+            <td>{{ m.phone }}</td>
+            <td class="text-end">
+              <a href="{% url 'commission_detail' m.pk %}"
+                 class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">
+                Batafsil
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="3" class="text-center text-muted py-4">Hozircha komissiya a’zosi yo‘q</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Yo‘nalishni tahrirlash{% else %}Yo‘nalish yaratish{% endif %} | TutorReport{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h4 class="fw-bold mb-0">
+        {% if form.instance.pk %}Yo‘nalishni tahrirlash{% else %}Yangi yo‘nalish yaratish{% endif %}
+      </h4>
+
+      {% if form.instance.pk %}
+        <a href="{% url 'direction_detail' form.instance.pk %}" class="btn btn-outline-secondary">⬅ Orqaga</a>
+      {% else %}
+        <a href="{% url 'directions' %}" class="btn btn-outline-secondary">⬅ Ro‘yxat</a>
+      {% endif %}
+    </div>
+
+    <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold">Qisqa nomi</label>
+            {{ form.short_name }}
+            {% if form.short_name.errors %}
+              <div class="text-danger small mt-1">{{ form.short_name.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-12 col-md-8">
+            <label class="form-label fw-semibold">To‘liq nomi</label>
+            {{ form.full_name }}
+            {% if form.full_name.errors %}
+              <div class="text-danger small mt-1">{{ form.full_name.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Vazifalari</label>
+            {{ form.tasks }}
+            {% if form.tasks.errors %}
+              <div class="text-danger small mt-1">{{ form.tasks.errors|striptags }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-end gap-2 flex-wrap">
+          <button type="submit" class="btn btn-primary px-4">
+            {% if form.instance.pk %}Saqlash{% else %}Yaratish{% endif %}
+          </button>
+          {% if form.instance.pk %}
+            <a href="{% url 'direction_detail' form.instance.pk %}" class="btn btn-outline-secondary px-4">Orqaga</a>
+          {% else %}
+            <a href="{% url 'directions' %}" class="btn btn-outline-secondary px-4">Bekor qilish</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // UI bir xil bo‘lishi uchun (form-control)
+  (function(){
+    const inputs = document.querySelectorAll("input, textarea");
+    inputs.forEach(el => el.classList.add("form-control"));
+    const ta = document.querySelector("textarea");
+    if (ta) ta.setAttribute("rows", "6");
+  })();
+</script>
+{% endblock %}

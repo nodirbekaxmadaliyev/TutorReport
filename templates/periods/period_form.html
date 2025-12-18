@@ -1,0 +1,103 @@
+
+{% extends "base.html" %}
+{% block title %}Chorak yaratish | TutorReport{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h4 class="fw-bold mb-0">Yangi chorak yaratish</h4>
+      <a href="{% url 'periods' %}" class="btn btn-outline-secondary">⬅ Ro‘yxatga qaytish</a>
+    </div>
+
+    <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm">
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="row g-3">
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Chorak nomi</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+              <div class="text-danger small mt-1">{{ form.title.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Boshlanish sanasi</label>
+            {{ form.start_date }}
+            {% if form.start_date.errors %}
+              <div class="text-danger small mt-1">{{ form.start_date.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Tugash sanasi</label>
+            {{ form.end_date }}
+            {% if form.end_date.errors %}
+              <div class="text-danger small mt-1">{{ form.end_date.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Deadline (topshirish muddati)</label>
+            {{ form.deadline }}
+            {% if form.deadline.errors %}
+              <div class="text-danger small mt-1">{{ form.deadline.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+
+          <div class="col-12">
+            <div class="form-check form-switch mt-1">
+              {{ form.is_active }}
+              <label class="form-check-label fw-semibold">Active qilish</label>
+            </div>
+            {% if form.is_active.errors %}
+              <div class="text-danger small mt-1">{{ form.is_active.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="submit" class="btn btn-primary px-4">
+            Saqlash
+          </button>
+          <a href="{% url 'periods' %}" class="btn btn-outline-secondary px-4">
+            Bekor qilish
+          </a>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Bootstrap form-control classlarini avtomatik qo'shish (form widgetlar oddiy bo‘lsa)
+  (function(){
+    const inputs = document.querySelectorAll("input, select, textarea");
+    inputs.forEach(el => {
+      if (el.type === "checkbox") return;
+      el.classList.add("form-control");
+    });
+
+    // switch checkbox uchun (is_active)
+    const checks = document.querySelectorAll("input[type='checkbox']");
+    checks.forEach(el => el.classList.add("form-check-input"));
+  })();
+</script>
+{% endblock %}

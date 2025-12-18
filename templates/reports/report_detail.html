@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Hisobot | TutorReport{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9">
+
+    <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+          <h4 class="fw-bold mb-1">Hisobot</h4>
+          <div class="text-muted">
+            {{ report.creator.first_name }} {{ report.creator.last_name }} • {{ report.period }} • {{ report.direction.short_name }}
+          </div>
+          <div class="text-muted small">Yaratilgan: {{ report.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+          {% if request.user.is_superuser or request.user.role == 'admin' or report.creator_id == request.user.id %}
+            <a class="btn btn-primary px-4" href="{% url 'report_update' report.pk %}">Tahrirlash</a>
+            <button class="btn btn-danger px-4" data-bs-toggle="modal" data-bs-target="#deleteModal">O‘chirish</button>
+          {% endif %}
+          <a class="btn btn-outline-secondary px-4" href="{% url 'reports' %}">Orqaga</a>
+        </div>
+      </div>
+
+      <hr>
+
+      <h5 class="fw-bold">Sharh</h5>
+      <div class="mb-4">
+        {% if report.comment %}
+          {{ report.comment|linebreaksbr }}
+        {% else %}
+          <span class="text-muted">—</span>
+        {% endif %}
+      </div>
+
+      <h5 class="fw-bold">Fayl</h5>
+      <div class="mb-4">
+        {% if report.file %}
+          <a href="{{ report.file.url }}" target="_blank" class="btn btn-outline-primary rounded-pill px-4">
+            Faylni ochish
+          </a>
+        {% else %}
+          <span class="text-muted">—</span>
+        {% endif %}
+      </div>
+
+      <h5 class="fw-bold">Rasmlar</h5>
+      <div class="row g-3">
+        {% for img in report.images.all %}
+          <div class="col-12 col-md-6">
+            <img src="{{ img.image.url }}" style="width:100%; border-radius:16px;">
+          </div>
+        {% empty %}
+          <div class="text-muted">—</div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-2">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">O‘chirishni tasdiqlash</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <strong>Rostdan ham o‘chirmoqchimisiz?</strong>
+      </div>
+      <div class="modal-footer border-0 d-flex gap-2">
+        <button class="btn btn-outline-secondary flex-grow-1" data-bs-dismiss="modal">Yo‘q</button>
+        <form class="flex-grow-1" method="post" action="{% url 'report_delete' report.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-danger w-100">Ha, o‘chir</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="my-4">
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+  <h5 class="fw-bold mb-0">Baholar</h5>
+
+  <div class="text-end">
+    <div class="small text-muted">Jami baholar: {{ reviews_count }}</div>
+    <div class="fw-bold">
+      O‘rtacha baho:
+      {% if avg_score %}
+        <span class="badge bg-success">{{ avg_score|floatformat:0 }}</span>
+      {% else %}
+        <span class="text-muted">—</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Komissiya a’zosi</th>
+        <th>Baholagan vaqti</th>
+        <th>Baho</th>
+        <th class="text-end">Amal</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for rv in reviews %}
+        <tr>
+          <td class="fw-semibold">{{ rv.reviewer.first_name }} {{ rv.reviewer.last_name }}</td>
+          <td class="text-muted">{{ rv.created_at|date:"d.m.Y H:i" }}</td>
+          <td>
+            <span class="badge bg-primary">{{ rv.score }}</span>
+          </td>
+          <td class="text-end">
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-primary rounded-pill px-3"
+              data-bs-toggle="modal"
+              data-bs-target="#reviewModal{{ rv.id }}">
+              Batafsil
+            </button>
+          </td>
+        </tr>
+
+        <!-- MODAL: Review batafsil -->
+        <div class="modal fade" id="reviewModal{{ rv.id }}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-2">
+              <div class="modal-header border-0">
+                <h5 class="modal-title">Baho tafsilotlari</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+
+              <div class="modal-body">
+                <div class="mb-2">
+                  <div class="small text-muted">Komissiya a’zosi</div>
+                  <div class="fw-semibold">{{ rv.reviewer.first_name }} {{ rv.reviewer.last_name }}</div>
+                </div>
+
+                <div class="mb-2">
+                  <div class="small text-muted">Baho</div>
+                  <div class="fs-5 fw-bold">
+                    <span class="badge bg-primary">{{ rv.score }}</span>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <div class="small text-muted">Sharh</div>
+                  {% if rv.comment %}
+                    <div class="border rounded-3 p-2 bg-light">{{ rv.comment|linebreaksbr }}</div>
+                  {% else %}
+                    <div class="text-muted">—</div>
+                  {% endif %}
+                </div>
+
+                <div class="row g-2">
+                  <div class="col-12 col-md-6">
+                    <div class="small text-muted">Qo‘yilgan</div>
+                    <div>{{ rv.created_at|date:"d.m.Y H:i" }}</div>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <div class="small text-muted">Tahrirlangan</div>
+                    <div>
+                      {% if rv.updated_at %}
+                        {{ rv.updated_at|date:"d.m.Y H:i" }}
+                      {% else %}
+                        —
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="modal-footer border-0">
+                <button class="btn btn-outline-secondary w-100" data-bs-dismiss="modal">Yopish</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      {% empty %}
+        <tr>
+          <td colspan="4" class="text-center text-muted py-3">Hali baho qo‘yilmagan</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

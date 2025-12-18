@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content%}
+<div class="mb-4">
+  <div class="p-4 rounded-4 shadow-sm"
+       style="
+         background: linear-gradient(135deg, #2563eb, #38bdf8);
+         color: #fff;
+       ">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+
+      <div>
+        <h4 class="fw-bold mb-1">
+          Xush kelibsiz, {{ request.user.first_name }} {{ request.user.last_name }} 👋
+        </h4>
+        <div class="opacity-75">
+          TutorReport tizimiga muvaffaqiyatli kirdingiz
+        </div>
+      </div>
+
+      <div class="text-end">
+        <span class="badge rounded-pill px-3 py-2"
+              style="background: rgba(255,255,255,.2); font-size: .9rem;">
+          {% if request.user.is_superuser %}
+            Superuser
+          {% else %}
+            {{ request.user.get_role_display }}
+          {% endif %}
+        </span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock %}

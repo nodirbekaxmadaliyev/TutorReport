@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Tutorni tahrirlash{% else %}Tutor qo‘shish{% endif %} | TutorReport{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h4 class="fw-bold mb-0">
+        {% if form.instance.pk %}Tutorni tahrirlash{% else %}Yangi tutor qo‘shish{% endif %}
+      </h4>
+
+      {% if form.instance.pk %}
+        <a href="{% url 'tutor_detail' form.instance.pk %}" class="btn btn-outline-secondary">⬅ Orqaga</a>
+      {% else %}
+        <a href="{% url 'tutors' %}" class="btn btn-outline-secondary">⬅ Ro‘yxat</a>
+      {% endif %}
+    </div>
+
+    <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Ism</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Familiya</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Otasining ismi (ixtiyoriy)</label>
+            {{ form.middle_name }}
+            {% if form.middle_name.errors %}<div class="text-danger small mt-1">{{ form.middle_name.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Telefon</label>
+            {{ form.phone  }}
+            {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Rasm</label>
+            {{ form.image }}
+            {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-end gap-2 flex-wrap">
+          <button type="submit" class="btn btn-primary px-4">
+            {% if form.instance.pk %}Saqlash{% else %}Yaratish{% endif %}
+          </button>
+
+          {% if form.instance.pk %}
+            <a href="{% url 'tutor_detail' form.instance.pk %}" class="btn btn-outline-secondary px-4">Orqaga</a>
+          {% else %}
+            <a href="{% url 'tutors' %}" class="btn btn-outline-secondary px-4">Bekor qilish</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
